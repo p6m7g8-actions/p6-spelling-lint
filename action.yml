@@ -68,7 +68,7 @@ runs:
 
     - name: "Spellcheck"
       if: ${{ inputs.cspell == 'true' }}
-      uses: streetsidesoftware/cspell-action@v8.3.0
+      uses: streetsidesoftware/cspell-action@v9.3.0
       with:
         incremental_files_only: false
         inline: warning
