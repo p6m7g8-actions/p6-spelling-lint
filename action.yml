@@ -80,7 +80,16 @@ runs:
               "**/cdk.json",
               "**/jsii/**"
             ])
-        ' "${config_file}" >"${candidate}" && cp "${candidate}" "${config_file}"
+        ' "${config_file}" >"${candidate}" && cp "${candidate}" "${config_file}" || {
+          echo "::error::Failed to add files, shared words and fleet ignores to ${config_file}."
+          exit 1
+        }
+        # Guard the regression this step exists to prevent: a config with no
+        # `files` makes cspell check nothing and still report success.
+        if ! jq -e '.files | length > 0' "${config_file}" >/dev/null; then
+          echo "::error::${config_file} has no files to check."
+          exit 1
+        fi
 
         echo "Using cspell config ${config_file}:"
         cat "${config_file}"

@@ -34,8 +34,6 @@
     "amannn",
     "corepack",
     "cschleiden",
-    "elif",
-    "Gollucci",
     "ibiqlik",
     "jacobtomlinson",
     "ludeeus",
@@ -45,7 +43,6 @@
     "rawfile",
     "releasetag",
     "reviewdog",
-    "shellcheck",
     "startswith"
   ],
   "[yaml]": {
