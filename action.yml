@@ -25,8 +25,8 @@ runs:
         config_file="${config_dir}/cspell.json"
         # A valid, parseable minimal config. An empty file is NOT a cspell
         # config, so it must never be what we leave behind.
-        minimal='{"version":"0.2","words":[]}'
-        filter='{ version: "0.2", words: (.["cSpell.words"] // []) }'
+        minimal='{"version":"0.2","words":[],"ignorePaths":[]}'
+        filter='{ version: "0.2", words: (.["cSpell.words"] // []), ignorePaths: (.["cSpell.ignorePaths"] // []) }'
 
         mkdir -p "${config_dir}"
 
@@ -63,6 +63,25 @@ runs:
           printf '%s\n' "${minimal}" >"${config_file}"
         fi
 
+        # Without `files`, use_cspell_files has nothing to resolve and cspell
+        # checks zero files while still reporting success. `globRoot` pins
+        # `files` and `ignorePaths` to the repo root rather than to this
+        # config's own directory. The fleet ignores cover generated files:
+        # Jest snapshots, CDK context/feature flags, jsii runtime glue.
+        # words.txt holds vocabulary shared across every consuming repo.
+        jq --rawfile shared "${GITHUB_ACTION_PATH}/words.txt" '
+          .files = ["**"]
+          | .globRoot = "${cwd}"
+          | .words = ((.words // []) + ($shared | split("\n") | map(select(length > 0 and (startswith("#") | not)))))
+          | .ignorePaths = ((.ignorePaths // []) + [
+              "**/*.snap",
+              "**/__snapshots__/**",
+              "**/cdk.context.json",
+              "**/cdk.json",
+              "**/jsii/**"
+            ])
+        ' "${config_file}" >"${candidate}" && cp "${candidate}" "${config_file}"
+
         echo "Using cspell config ${config_file}:"
         cat "${config_file}"
 
@@ -73,7 +92,10 @@ runs:
         incremental_files_only: false
         inline: warning
         treat_flagged_words_as_errors: false
-        strict: true
+        # Report-only while consuming repos build out their word lists: issues
+        # surface as inline warnings but do not fail the build. Flip back to
+        # true once the fleet is clean.
+        strict: false
         suggestions: false
         verbose: true
         check_dot_files: explicit
