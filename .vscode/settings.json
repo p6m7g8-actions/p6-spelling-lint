@@ -42,9 +42,11 @@
     "oaicite",
     "Postconditions",
     "pyflakes",
+    "rawfile",
     "releasetag",
     "reviewdog",
-    "shellcheck"
+    "shellcheck",
+    "startswith"
   ],
   "[yaml]": {
     "editor.defaultFormatter": "redhat.vscode-yaml"
